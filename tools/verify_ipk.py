@@ -23,7 +23,7 @@ for item,content in files.items():
     if item.startswith(prefix+'flowseal/'):
         rel=item[len(prefix+'flowseal/'):]
         assert content==(source/rel).read_bytes(), 'Changed source resource '+rel
-for name in ['engine.py','packets.py','quic.py','control.py','startup.sh','strategies.py','strategy_catalog.json','receive.py']:
+for name in ['engine.py','packets.py','quic.py','control.py','control.sh','startup.sh','strategies.py','strategy_catalog.json','receive.py']:
     assert files[prefix+'native/'+name]==(ROOT/'native'/name).read_bytes()
 for name in ['index.html','app.js','style.css','icon.png','strategies.js']:
     assert files[prefix+name]==(ROOT/'app'/name).read_bytes()

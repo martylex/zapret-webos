@@ -14,6 +14,9 @@ IPK приложения не устанавливает root и не содер
 
 ## Установка готового IPK
 
+Для OLED65G6RLA нужна [сборка из исходников с исправлениями для G6](development.md).
+Опубликованный IPK v0.2.1 появился до этих исправлений.
+
 1. Откройте [Releases](https://github.com/martylex/zapret-webos/releases).
 2. Скачайте `org.flowseal.webos_0.2.1_all.ipk` и одноимённый файл `.sha256`.
 3. Проверьте SHA256. В PowerShell, из папки загрузки:
@@ -100,13 +103,17 @@ try {
 Пакет содержит `prerm` для остановки и отключения автозапуска; фактический вызов
 этого хука на удалении ещё не проверялся.
 
-Если интерфейс недоступен, для стандартного каталога выполните через root SSH:
+Если интерфейс недоступен, в сборке с `control.sh` выполните через root SSH:
 
 ```sh
-/usr/bin/python -B /media/developer/apps/usr/palm/applications/org.flowseal.webos/native/control.py stop
-/usr/bin/python -B /media/developer/apps/usr/palm/applications/org.flowseal.webos/native/control.py autostart-off
+cd /media/developer/apps/usr/palm/applications/org.flowseal.webos
+sh native/control.sh stop
+sh native/control.sh autostart-off
 ip route show
 ```
+
+Для опубликованного IPK v0.2.1 вместо `sh native/control.sh` используйте
+`/usr/bin/python -B native/control.py`.
 
 При другом каталоге замените `/media/developer/apps` на фактическую основу установки.
 После Stop интерфейс `fszdev` и связанные с ним `/1`-маршруты должны исчезнуть.

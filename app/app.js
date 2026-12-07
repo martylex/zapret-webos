@@ -66,7 +66,7 @@
       } catch (error) { finish(error); }
     };
     try {
-      bridge.call('luna://org.webosbrew.hbchannel.service/exec', JSON.stringify({command: '/usr/bin/python -B ' + quote(path + '/native/control.py') + ' ' + quote(action)}));
+      bridge.call('luna://org.webosbrew.hbchannel.service/exec', JSON.stringify({command: 'sh ' + quote(path + '/native/control.sh') + ' ' + quote(action)}));
     } catch (error) { finish(error); }
   }
   function execute(action) {

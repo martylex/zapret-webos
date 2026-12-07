@@ -18,20 +18,19 @@
 | --- | --- |
 | LG webOS с root | Доступ к TUN, raw sockets и маршрутам; Developer Mode без root недостаточно |
 | Homebrew Channel с root-службой | `org.webosbrew.hbchannel.service/exec` должен выполнять команды с UID 0 |
-| `/usr/bin/python` | Проверен Python 2.7.12; автоматический выбор другого интерпретатора не реализован |
+| Штатный Python | Контроллер выбирает `/usr/bin/python`, затем `/usr/bin/python3`. Проверены Python 2.7.12 и 3.12.6 на моделях ниже |
 | Python-модули | `ctypes`, `fcntl`, `socket`, `struct`, `select`, `subprocess`, `json`, `hashlib`, `hmac` и стандартные служебные модули |
 | Linux TUN | `/dev/net/tun` и поддержка создания временного интерфейса |
 | Сетевые сокеты | IPv4 raw sockets; AF_PACKET для обратного пути на ядрах со строгим `rp_filter` |
 | Команда `ip` | Просмотр маршрутов и создание временных маршрутов/интерфейса |
 | Подключение | IPv4 через `wlan0` или `eth0`, без другого VPN и split-default маршрутов |
-| OpenSSL | Для QUIC v1 используется `libcrypto.so.1.0.0` с AES-GCM; без неё QUIC-разбор выключается, TCP может работать |
+| OpenSSL | Для QUIC v1 нужна AES-GCM. Движок ищет `libcrypto.so.1.0.0`, `libcrypto.so.3` или `libcrypto.so.1.1`. При недоступности QUIC-разбора TCP может работать |
 | Автозапуск | Для запуска при загрузке требуется работающий startup-механизм webOSbrew |
 
 Метка `Architecture: all` означает отсутствие отдельного машинного бинарного файла
 приложения. Она не устраняет зависимости от Linux ABI, TUN, интерпретатора,
-библиотек и IPC-службы прошивки. Поддержка Python 3, MIPS, ARM64, новых имён
-сетевых интерфейсов и других ABI этим релизом не подтверждена. Значение `TUNSETIFF`
-в коде проверено на ARM32; для других ABI может понадобиться изменение.
+библиотек и IPC-службы прошивки. Сборку с Python 3 и ARM64 проверили на G6,
+указанном ниже. Для других моделей совместимость ядра и библиотек надо проверять отдельно.
 
 ## Проверенные телевизоры
 
@@ -39,6 +38,7 @@
 | --- | --- | --- |
 | 60UM7100PLB | ARM32, SDK 4.10.0, прошивка 05.40.97, Linux 4.4.84, Python 2.7.12 | Служба 0.2.0, выбор стратегий и воспроизведение YouTube |
 | 32LM6350PLA | ARM32, SDK 4.10.0, прошивка 05.40.97, Linux 4.4.84, Python 2.7.12 | Служба 0.2.1, воспроизведение YouTube, обратный путь со строгим `rp_filter` |
+| OLED65G6RLA | ARM64, webOS 26 (11.2.0), прошивка 43.22.38, Linux 6.12.44-352, Python 3.12.6 | Сборка из исходников с исправлениями для G6. SIMPLE FAKE, автозапуск после перезагрузки и воспроизведение YouTube |
 
 На первом телевизоре отсутствовал рабочий Netfilter/NFQUEUE; на втором был включён
 строгий reverse-path filtering. Даже устройства с одинаковым номером прошивки
@@ -56,13 +56,15 @@
 4. На новой модели выполните через SSH от root:
 
 ```sh
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 id
 uname -m
-/usr/bin/python -V
+python=/usr/bin/python
+[ -x "$python" ] || python=/usr/bin/python3
+"$python" -V
 ls -l /dev/net/tun
 ip route get 1.1.1.1
-/usr/bin/python -c 'import ctypes, fcntl, socket, struct, select, subprocess, json, hashlib, hmac; print("Python modules OK")'
-/usr/bin/python -c 'import ctypes; lib=ctypes.CDLL("libcrypto.so.1.0.0"); print(lib.EVP_aes_128_gcm)'
+"$python" -c 'import ctypes, fcntl, socket, struct, select, subprocess, json, hashlib, hmac; print("Python modules OK")'
 ```
 
 Эти команды не меняют сетевую конфигурацию. Наличие `/dev/net/tun` само по себе
@@ -72,6 +74,6 @@ ip route get 1.1.1.1
 ## Границы проверки
 
 Подтверждены пакетные проверки, подключения к нескольким видеосерверам,
-жизненный цикл службы и пользовательское воспроизведение на двух устройствах.
+жизненный цикл службы и пользовательское воспроизведение на моделях из таблицы.
 Это не гарантия для всех видео, провайдеров и моделей. Проблема может относиться
 к стратегии, серверу, IPv6 или платформе; эти случаи нужно различать при диагностике.

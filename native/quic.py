@@ -19,7 +19,14 @@ def expand(secret,label,size):
 
 class Crypto(object):
     def __init__(self):
-        self.lib=ctypes.CDLL('libcrypto.so.1.0.0')
+        for library in ('libcrypto.so.1.0.0', 'libcrypto.so.3', 'libcrypto.so.1.1'):
+            try:
+                self.lib = ctypes.CDLL(library)
+                break
+            except OSError:
+                continue
+        else:
+            raise OSError('OpenSSL libcrypto with AES-GCM is unavailable')
         p=ctypes.c_void_p; i=ctypes.c_int; s=ctypes.c_char_p
         signatures={
             'EVP_CIPHER_CTX_new':(p,[]),'EVP_CIPHER_CTX_free':(None,[p]),

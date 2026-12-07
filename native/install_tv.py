@@ -65,6 +65,13 @@ def installed_root():
     raise RuntimeError('Installed application directory not found')
 
 
+def control_command(root):
+    launcher = root + '/native/control.sh'
+    if os.path.isfile(launcher):
+        return ['sh', launcher]
+    return [sys.executable, '-B', root + '/native/control.py']
+
+
 def install(path, manifest):
     if os.geteuid() != 0:
         raise RuntimeError('Root required')
@@ -73,7 +80,7 @@ def install(path, manifest):
     previous=None
     try:
         previous_root=installed_root()
-        previous=json.loads(subprocess.check_output(['/usr/bin/python','-B',previous_root+'/native/control.py','status']))
+        previous=json.loads(subprocess.check_output(control_command(previous_root) + ['status']))
     except (RuntimeError, ValueError, subprocess.CalledProcessError):
         pass
     prefix = 'usr/palm/applications/' + APP_ID + '/'
@@ -92,7 +99,7 @@ def install(path, manifest):
         if hashlib.sha256(installed).hexdigest() != item['sha256']:
             raise RuntimeError('Installed file differs: ' + relative)
     print('PASS: %d installed application files match the IPK byte for byte' % len(expected))
-    command = ['/usr/bin/python', '-B', root + '/native/control.py', 'status']
+    command = control_command(root) + ['status']
     state = json.loads(subprocess.check_output(command))
     if not state.get('returnValue'):
         raise RuntimeError(repr(state))

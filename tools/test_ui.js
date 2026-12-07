@@ -18,7 +18,8 @@ function reply(request, running, strategy='alt3') {
   request.bridge.onservicecallback(JSON.stringify({returnValue:true,stdoutString:JSON.stringify({returnValue:true,running,strategy,autostart:false,architecture:'armv7l',kernel:'4.4.84',engine:{counters:{transformed:3}},limits:[],log:[]})}));
 }
 assert.strictEqual(requests[0].uri,'luna://org.webosbrew.hbchannel.service/exec');
-assert(requests[0].payload.command.endsWith("'status'"));
+assert.strictEqual(requests[0].payload.command,
+  "sh '/media/developer/apps/usr/palm/applications/org.flowseal.webos/native/control.sh' 'status'");
 reply(requests[0],false);
 assert.strictEqual(elements.status.textContent,'Stopped');
 assert.strictEqual(elements.alt3.attrs['aria-pressed'],'true');

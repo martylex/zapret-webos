@@ -75,7 +75,7 @@ def main():
     fd=None; raw=None; receiver=None
     flows={}
     udpflows={}
-    counters={'read':0,'sent':0,'transformed':0,'udp_transformed':0,'fake_packets':0,'parse_errors':0,'reassembly_timeout':0,'received':0}
+    counters={'read':0,'sent':0,'transformed':0,'udp_transformed':0,'fake_packets':0,'parse_errors':0,'reassembly_timeout':0,'received':0,'broadcast_forwarded':0}
     started=time.time(); last_state=0; last_gc=0
     state={'running':True,'pid':os.getpid(),'strategy':args.strategy,'interface':interface,'source':source,
            'quic_initial_v1':quic is not None,'ipv6':False,'started':started,'counters':counters}
@@ -91,6 +91,9 @@ def main():
         raw=socket.socket(socket.AF_INET,socket.SOCK_RAW,socket.IPPROTO_RAW)
         raw.setsockopt(socket.SOL_SOCKET,25,interface.encode()+b'\0')
         raw.setsockopt(socket.IPPROTO_IP,socket.IP_HDRINCL,1)
+        # The TUN can capture limited broadcasts. Linux rejects forwarding
+        # them through the raw socket unless SO_BROADCAST is enabled.
+        raw.setsockopt(socket.SOL_SOCKET,socket.SO_BROADCAST,1)
         subprocess.check_call(['ip','link','set','dev',name,'mtu','1500','up'])
         capture_routes=['0.0.0.0/1','128.0.0.0/1'] if global_capture else [target+'/32' for target in sorted(targets)]
         for target in capture_routes:
@@ -132,6 +135,10 @@ def main():
                 send(data); continue
             if not global_capture and p.dst not in targets: raise RuntimeError('unexpected routed destination '+p.dst)
             if p.src!=source: raise RuntimeError('source address changed; stopping for safe recovery')
+            if p.dst=='255.255.255.255':
+                send(data)
+                counters['broadcast_forwarded']+=1
+                continue
             if args.strategy=='passthrough' or p.fragment:
                 send(data); continue
             if p.protocol==17:

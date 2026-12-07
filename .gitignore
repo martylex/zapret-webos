@@ -30,6 +30,7 @@
 !/native/packets.py
 !/native/quic.py
 !/native/control.py
+!/native/control.sh
 !/native/startup.sh
 !/native/strategies.py
 !/native/strategy_catalog.json
@@ -44,6 +45,7 @@
 !/tools/test_ui.js
 !/tools/test_strategies.py
 !/tools/test_receive.py
+!/tools/test_broadcast.py
 !/tools/Invoke-TV.ps1
 !/tools/ssh-askpass.cs
 !/tools/tv-state.sh

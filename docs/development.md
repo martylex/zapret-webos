@@ -7,8 +7,8 @@
 - Git для работы с исходниками.
 
 webOS SDK, компилятор ARM и Windows-движок для сборки не нужны.
-Python 3 на компьютере и системный Python 2.7 на проверенных телевизорах —
-разные части процесса.
+Python 3 на компьютере используется для сборки и тестов. На ТВ приложение
+выбирает штатный `/usr/bin/python` или `/usr/bin/python3`.
 
 ## Сборка из чистого клона
 
@@ -19,6 +19,7 @@ python tools/build_strategies.py
 node tools/test_ui.js
 python tools/test_strategies.py
 python tools/test_receive.py
+python tools/test_broadcast.py
 python tools/build_ipk.py
 python tools/verify_ipk.py
 ```
@@ -74,6 +75,8 @@ BAT-файлы Flowseal не исполняются. Сборщик преобр
 `test_strategies.py` проверяет контрольные суммы, сегментацию, сохранение байтов
 TCP-потока, HTTP и путь без timestamps для 22 стратегий. `test_receive.py`
 проверяет отбор обратных пакетов: назначение, направление, LAN-маршруты и длину IPv4.
+`test_broadcast.py` имитирует TUN и исходящий сокет. Проверяет, что широковещательные
+пакеты проходят без изменений, а обычные UDP-пакеты по-прежнему передаются стратегии.
 
 `verify_ipk.py` сверяет структуру пакета, runtime/UI-файлы, неизменность материалов
 Flowseal, каталог стратегий, лицензию, SHA256, происхождение ресурсов и манифест.

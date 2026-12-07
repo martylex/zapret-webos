@@ -62,7 +62,7 @@ def build():
     files=[]
     for path in (ROOT/'app').rglob('*'):
         if path.is_file(): files.append((prefix+path.relative_to(ROOT/'app').as_posix(),path.read_bytes(),0o644))
-    for name in ['engine.py','packets.py','quic.py','control.py','startup.sh','strategies.py','strategy_catalog.json','receive.py']:
+    for name in ['engine.py','packets.py','quic.py','control.py','control.sh','startup.sh','strategies.py','strategy_catalog.json','receive.py']:
         path=ROOT/'native'/name
         files.append((prefix+'native/'+name,path.read_bytes(),0o755 if name.endswith('.sh') else 0o644))
     source=ROOT/'source/flowseal-1.10.4'
@@ -93,10 +93,10 @@ def build():
     prerm='''#!/bin/sh
 set -e
 for base in /media/developer/apps /media/cryptofs/apps /media/system/apps; do
-    controller="$base/usr/palm/applications/org.flowseal.webos/native/control.py"
+    controller="$base/usr/palm/applications/org.flowseal.webos/native/control.sh"
     if [ -f "$controller" ]; then
-        /usr/bin/python -B "$controller" stop >/dev/null
-        /usr/bin/python -B "$controller" autostart-off >/dev/null
+        sh "$controller" stop >/dev/null
+        sh "$controller" autostart-off >/dev/null
     fi
 done
 exit 0
